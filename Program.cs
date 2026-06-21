@@ -20,6 +20,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
+
+
 var builder = WebApplication.CreateBuilder(args);
 
 // ----------------------------------------------------------------------
@@ -51,6 +53,9 @@ builder.Services
             ClockSkew = TimeSpan.FromSeconds(30)
         };
     });
+    
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
 builder.Services.AddAuthorization(options =>
 {
@@ -58,7 +63,8 @@ builder.Services.AddAuthorization(options =>
 });
 
 var app = builder.Build();
-
+app.UseSwagger();
+app.UseSwaggerUI();
 // Seed some demo data on startup
 using (var scope = app.Services.CreateScope())
 {
