@@ -1,0 +1,68 @@
+### Task Management API — sample requests
+### Run the API first with: dotnet run
+### Then use these requests (works in VS Code REST Client extension or Visual Studio's .http runner)
+
+@baseUrl = http://localhost:5000
+
+### 1. Health check — no auth needed
+GET {{baseUrl}}/health
+
+### 2. Login as a Member (alice)
+# POST {{baseUrl}}/auth/login
+# Copy the "token" value from the response into @memberToken below
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "alice123"
+}
+
+### 3. Login as an Admin (bob)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "bob",
+  "password": "bob123"
+}
+
+### 4. Set your token here after logging in (paste from step 2 or 3 response)
+@memberToken = PASTE_ALICE_TOKEN_HERE
+@adminToken = PASTE_BOB_TOKEN_HERE
+
+### 5. Get current user info
+GET {{baseUrl}}/me
+Authorization: Bearer {{memberToken}}
+
+### 6. List all tasks (requires auth)
+GET {{baseUrl}}/tasks
+Authorization: Bearer {{memberToken}}
+
+### 7. Get a single task
+GET {{baseUrl}}/tasks/1
+Authorization: Bearer {{memberToken}}
+
+### 8. Create a new task (any authenticated user)
+POST {{baseUrl}}/tasks
+Authorization: Bearer {{memberToken}}
+Content-Type: application/json
+
+{
+  "title": "Deploy v2.1 to staging"
+}
+
+### 9. Mark a task complete
+PUT {{baseUrl}}/tasks/1/complete
+Authorization: Bearer {{memberToken}}
+
+### 10. Try deleting a task as a Member — should return 403 Forbidden
+DELETE {{baseUrl}}/tasks/2
+Authorization: Bearer {{memberToken}}
+
+### 11. Delete a task as Admin — should succeed (204 No Content)
+DELETE {{baseUrl}}/tasks/2
+Authorization: Bearer {{adminToken}}
+
+### 12. Try listing tasks with no token — should return 401 Unauthorized
+GET {{baseUrl}}/tasks
